@@ -507,12 +507,13 @@ MCP tool for authored ATT&CK guidance. The batch endpoint accepts the same
 per-item fields and also requires `batch:relationships`. Keep exactly one of
 `query` or `subject`; include the usual `agent_context`.
 
-`relationship_types` filters **target entity types**: `tactic`, `technique`,
+`relationship_types` filters **target entity types**: `actor`, `tactic`, `technique`,
 `detection-strategy`, `analytic`, `data-component`, `data-source`.
 `predicates` filters the meaning of each directed link:
 
 | Source → target | Predicate |
 | --- | --- |
+| Actor → technique | `uses` |
 | Technique → tactic | `belongs_to` |
 | Detection strategy → technique | `detects` |
 | Detection strategy → analytic | `has_analytic` |
@@ -556,12 +557,29 @@ ATT&CK IDs (such as `T1059.001`, `DET0455`, `AN1252`, or `TA0002`), and exact na
 Use `expected_types` to disambiguate names. Do not construct canonical IDs; reuse
 returned IDs unchanged. Explicit ATT&CK predicates or new target types select
 this traversal. General relationship calls retain their existing defaults.
-Actor, campaign, malware, IOC, sector, and country targets cannot be mixed into
+Campaign, malware, IOC, sector, and country targets cannot be mixed into
 an ATT&CK traversal; make separate requests for those pivots.
+
+For actor-technique usage, request `query: "T1098.003"`,
+`expected_types: ["technique"]`, `relationship_types: ["actor"]`,
+`predicates: ["uses"]`, and `direction: "incoming"` with the usual `agent_context`.
+For the reverse pivot, reuse a returned actor canonical ID as the subject,
+request `relationship_types: ["technique"]`, and use `direction: "outgoing"`.
+The optional display name is not required when reusing canonical IDs.
+
+Usage links come only from explicit ATT&CK edges, never report co-mentions.
+`platform` requires a matching technique platform in either direction.
+Revoked/deprecated actors, techniques, and usage edges are excluded unless
+`include_inactive` is true. Keep `metadata.sources` and `metadata.source_refs`;
+source and target canonical IDs always identify actor → technique.
+`score: 1.0` is a relationship rank, not assessment confidence. `last_seen` is null:
+catalog modification dates are not sightings. Empty results are not proof of no usage.
+Usage items also appear in ordinary requests; pagination follows the request mode,
+not the presence of `predicate: "uses"` in an item.
 
 Filters and pagination:
 
-- `platform` (for example `Windows`) excludes explicitly incompatible targets;
+- For detection/telemetry links, `platform` (for example `Windows`) excludes explicitly incompatible targets;
   targets without platform metadata remain eligible.
 - `include_inactive` defaults to `false`, excluding links involving revoked or
   deprecated techniques, strategies, and analytics. Set it to `true` to include
