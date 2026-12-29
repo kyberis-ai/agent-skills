@@ -98,7 +98,13 @@ From a technique, request incoming `detects` links to `detection-strategy`, then
 outgoing `has_analytic` links to `analytic`, `requires_data_component` links to
 `data-component`, and `belongs_to_data_source` links to `data-source` where
 available. Use outgoing `belongs_to` for technique-to-tactic membership. Reuse
-returned canonical IDs and keep actor/IOC pivots in separate requests.
+returned canonical IDs. For actor-technique usage, request `predicates: ["uses"]`:
+from a technique request `relationship_types: ["actor"]` with `direction: "incoming"`;
+from an actor request `relationship_types: ["technique"]` with `direction: "outgoing"`.
+Only explicit usage links count; report co-mentions are not usage evidence. For
+these links, `platform` requires a matching technique platform in either direction,
+and inactive endpoints/edges are excluded unless `include_inactive` is true.
+Keep campaign, malware, IOC, sector, and country pivots in separate requests.
 
 Read [ATT&CK traversal](references/api-reference.md#attck-detection-and-telemetry-traversal)
 for request examples, filters, pagination, and response fields. Use authored

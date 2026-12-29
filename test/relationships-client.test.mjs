@@ -27,6 +27,8 @@ test("HTTP helper preserves ATT&CK traversal fields and response metadata", asyn
   t.after(() => new Promise((resolve) => server.close(resolve)));
 
   const steps = [
+    { query: "T1098.003", expected_types: ["technique"], relationship_types: ["actor"], predicates: ["uses"], direction: "incoming" },
+    { subject: { entity_type: "actor", canonical_id: "actor--storm-0501" }, relationship_types: ["technique"], predicates: ["uses"], direction: "outgoing" },
     { query: "T1059.001", expected_types: ["technique"], relationship_types: ["detection-strategy"], predicates: ["detects"], direction: "incoming" },
     { subject: { entity_type: "detection-strategy", canonical_id: "detection-strategy--x-mitre-detection-strategy--example" }, relationship_types: ["analytic"], predicates: ["has_analytic"], direction: "outgoing" },
     { query: "AN1252", relationship_types: ["data-component"], predicates: ["requires_data_component"], direction: "outgoing" },
